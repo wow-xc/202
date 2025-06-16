@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 반 웹페이지</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .active {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 네비게이션 바 -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7">
+                    <div class="flex items-center py-4 px-2">
+                        <span class="font-semibold text-gray-900 text-xl">우리반 웹사이트</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="home.html" class="active py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300">홈</a>
+                    <div class="dropdown relative">
+                        <button class="py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300 flex items-center">
+                            정보 <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white shadow-lg rounded-md mt-1 w-48 z-50">
+                            <a href="meal.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">급식표</a>
+                            <a href="time.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">시간표</a>
+                        </div>
+                    </div>
+                    <div class="dropdown relative">
+                        <button class="py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300 flex items-center">
+                            자료 <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white shadow-lg rounded-md mt-1 w-48 z-50">
+                            <a href="picture.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">반 갤러리</a>
+                            <a href="test.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">수행자료</a>
+                            <a href="suup.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">수업자료</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="mobile-menu-button p-2 focus:outline-none">
+                        <i class="fas fa-bars text-gray-700"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 모바일 메뉴 -->
+        <div class="mobile-menu hidden md:hidden bg-white">
+            <a href="#" id="mobile-home-link" class="active block py-2 px-4 text-gray-700 hover:bg-blue-50">홈</a>
+            <a href="#" id="mobile-meal-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">급식표</a>
+            <a href="#" id="mobile-schedule-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">시간표</a>
+            <a href="#" id="mobile-gallery-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">반 갤러리</a>
+            <a href="#" id="mobile-assignment-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">수행자료</a>
+            <a href="#" id="mobile-class-material-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">수업자료</a>
+        </div>
+    </nav>
+
+
+    <!-- 반 갤러리 컨텐츠 -->
+    <div id="gallery-content" class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-8 text-gray-800 border-b pb-2">반 갤러리</h1>
+
+    <!-- 카테고리(태그) 버튼 자동생성 -->
+    <div class="mb-8 flex flex-wrap gap-2" id="tag-buttons"></div>
+
+    <!-- 갤러리 이미지 영역 -->
+    <div class="gallery-grid" id="gallery-grid"></div>
+    <div class="flex justify-center mt-6" id="load-more-container"></div>
+
+    <!-- 이미지 모달(확대 보기) -->
+    <div id="image-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden modal">
+        <div class="absolute inset-0 bg-black bg-opacity-75"></div>
+        <div class="relative z-10 max-w-4xl w-full">
+            <button id="close-modal" class="absolute -top-10 right-0 text-white hover:text-gray-300">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+            <img id="modal-image" src="" alt="" class="w-full rounded-lg shadow-xl">
+            <div class="mt-2 bg-white p-4 rounded-b-lg">
+                <h2 id="modal-title" class="text-xl font-bold text-gray-800"></h2>
+                <p id="modal-date" class="text-gray-600"></p>
+                <div class="mt-2 flex space-x-2" id="modal-tags"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <script>
+        // 네비 드롭다운 (기존 유지)
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            const button = dropdown.querySelector('button');
+            const menu = dropdown.querySelector('.dropdown-menu');
+            button.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+            document.addEventListener('click', (e) => {
+                if (!dropdown.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+
+        // --- 갤러리, 태그, 더보기 ---
+        let images = [];
+        let currentTag = "전체";
+        let currentPage = 1;
+        const PAGE_SIZE = 20; // 한 번에 보여줄 이미지 수
+
+        // 갤러리 렌더링 함수
+        function renderGallery(tagFilter="전체", page=1) {
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = '';
+            const filtered = images.filter(img => tagFilter==="전체" || img.tag===tagFilter);
+            const pageImages = filtered.slice(0, PAGE_SIZE * page);
+            pageImages.forEach(img => {
+                grid.innerHTML += `
+                <div class="gallery-item relative group overflow-hidden rounded-lg shadow-md cursor-pointer hover:shadow-lg transition duration-300"
+                    data-tags="${img.tag}">
+                    <img src="${img.src}" alt="${img.title}" class="w-full h-48 object-cover">
+                    <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition duration-300"></div>
+                    <div class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black to-transparent opacity-0 group-hover:opacity-100 transition duration-300">
+                        <h3 class="text-white font-medium text-lg">${img.title}</h3>
+                        <p class="text-gray-200 text-sm">${img.date || ''}</p>
+                    </div>
+                </div>
+                `;
+            });
+
+            // 더보기 버튼 처리
+            const more = filtered.length > PAGE_SIZE * page;
+            const loadMoreContainer = document.getElementById('load-more-container');
+            if (more) {
+                loadMoreContainer.innerHTML = `
+                <button id="load-more-btn" class="px-5 py-2 rounded bg-gray-100 hover:bg-gray-200 shadow">더보기</button>
+                `;
+                document.getElementById('load-more-btn').onclick = function() {
+                    currentPage++;
+                    renderGallery(currentTag, currentPage);
+                };
+            } else {
+                loadMoreContainer.innerHTML = '';
+            }
+
+            // 모달
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const imgSrc = item.querySelector('img').src;
+                    const imgTitle = item.querySelector('h3').textContent;
+                    const imgDate = item.querySelector('p').textContent;
+                    const imgTags = item.getAttribute('data-tags').split(' ');
+
+                    document.getElementById('modal-image').src = imgSrc;
+                    document.getElementById('modal-title').textContent = imgTitle;
+                    document.getElementById('modal-date').textContent = imgDate;
+
+                    const tagsContainer = document.getElementById('modal-tags');
+                    tagsContainer.innerHTML = '';
+                    imgTags.forEach(tag => {
+                    if (tag) {
+                        const tagElement = document.createElement('span');
+                        tagElement.className = 'inline-block bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded-full';
+                        tagElement.textContent = tag;
+                        tagsContainer.appendChild(tagElement);
+                    }
+                    });
+
+                    document.getElementById('image-modal').classList.remove('hidden');
+                });
+            });
+        }
+
+        // 태그 버튼 렌더링
+        function renderTagButtons(tagList) {
+            const tagButtons = document.getElementById('tag-buttons');
+            tagButtons.innerHTML = tagList.map((tag, i) =>
+            `<button class="tag-btn px-3 py-1 rounded-full transition ${i===0?'bg-blue-100 text-blue-800 active':'bg-gray-100 text-gray-800'} hover:bg-blue-200">${tag}</button>`
+            ).join('');
+        }
+
+        // 태그 버튼 클릭 이벤트
+        function addTagButtonEvents(tagList) {
+            document.querySelectorAll('.tag-btn').forEach((btn, i) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active', 'bg-blue-100', 'text-blue-800'));
+                    btn.classList.add('active', 'bg-blue-100', 'text-blue-800');
+                    currentTag = tagList[i];
+                    currentPage = 1;
+                    renderGallery(currentTag, currentPage);
+                });
+            });
+        }
+
+        // 갤러리 전체 로딩
+        fetch('list.json')
+        .then(res => res.json())
+        .then(data => {
+            images = data;
+            const tagSet = new Set(images.map(img => img.tag));
+            const tagList = ["전체", ...Array.from(tagSet)];
+            renderTagButtons(tagList);
+            addTagButtonEvents(tagList);
+            renderGallery("전체", 1);
+        });
+
+        // --- 모달 닫기 ---
+        document.getElementById('close-modal').addEventListener('click', () => {
+        document.getElementById('image-modal').classList.add('hidden');
+        });
+        document.getElementById('image-modal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('image-modal')) {
+            document.getElementById('image-modal').classList.add('hidden');
+        }
+        });
+    </script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 반 웹페이지</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .active {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 네비게이션 바 -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7">
+                    <div class="flex items-center py-4 px-2">
+                        <span class="font-semibold text-gray-900 text-xl">우리반 웹사이트</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="home.html" class="active py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300">홈</a>
+                    <div class="dropdown relative">
+                        <button class="py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300 flex items-center">
+                            정보 <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white shadow-lg rounded-md mt-1 w-48 z-50">
+                            <a href="meal.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">급식표</a>
+                            <a href="time.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">시간표</a>
+                        </div>
+                    </div>
+                    <div class="dropdown relative">
+                        <button class="py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300 flex items-center">
+                            자료 <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white shadow-lg rounded-md mt-1 w-48 z-50">
+                            <a href="picture.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">반 갤러리</a>
+                            <a href="test.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">수행자료</a>
+                            <a href="suup.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">수업자료</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="mobile-menu-button p-2 focus:outline-none">
+                        <i class="fas fa-bars text-gray-700"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 모바일 메뉴 -->
+        <div class="mobile-menu hidden md:hidden bg-white">
+            <a href="#" id="mobile-home-link" class="active block py-2 px-4 text-gray-700 hover:bg-blue-50">홈</a>
+            <a href="#" id="mobile-meal-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">급식표</a>
+            <a href="#" id="mobile-schedule-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">시간표</a>
+            <a href="#" id="mobile-gallery-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">반 갤러리</a>
+            <a href="#" id="mobile-assignment-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">수행자료</a>
+            <a href="#" id="mobile-class-material-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">수업자료</a>
+        </div>
+    </nav>
+
+    <!-- 급식표 컨텐츠 -->
+    <div id="meal-content" class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-8 text-gray-800 border-b pb-2">급식표</h1>
+
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8 border border-gray-100" id="today-meal">
+        <!-- 오늘의 급식 정보 JS로 표시 -->
+    </div>
+    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-100" id="week-meal">
+        <!-- 이번 주 급식표 JS로 표시 -->
+    </div>
+</div>
+
+
+    <script>
+        const ATPT_OFCDC_SC_CODE = 'B10'; // 서울특별시교육청
+        const SD_SCHUL_CODE = '7010536'; // 선린인터넷고등학교
+        const API_KEY = '6f2132b37bda446cb350d15380d6e8bc'; // 네이티브키(필수)
+        const MEAL_TYPE = '2'; // 중식만(1:조식, 2:중식, 3:석식)
+
+        function formatDate(date) {
+            // date를 KST로 받아서 연,월,일을 강제로 조립
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            return `${year}${month}${day}`;
+        }
+
+
+        function getWeekDates() {
+            const curr = new Date();
+            const currDay = curr.getDay(); // 0:일, 1:월, ..., 6:토
+            // 이번주 월요일
+            const monday = new Date(curr);
+            monday.setDate(curr.getDate() - ((currDay + 6) % 7));
+            const week = [];
+            for (let i = 0; i < 5; i++) { // 월~금
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                week.push(d);
+            }
+            return week;
+        }
+
+
+        async function fetchMeal(date) {
+            const ymd = formatDate(date);
+            const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?KEY=${API_KEY}&Type=json&ATPT_OFCDC_SC_CODE=${ATPT_OFCDC_SC_CODE}&SD_SCHUL_CODE=${SD_SCHUL_CODE}&MLSV_YMD=${ymd}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            try {
+                const meal = data.mealServiceDietInfo[1].row.find(row => row.MMEAL_SC_CODE === MEAL_TYPE);
+                return meal;
+            } catch {
+                return null;
+            }
+        }
+
+        function renderTodayMeal(meal, date) {
+            let html = '';
+            if (!meal) {
+                html = `<h2 class="text-2xl font-semibold text-gray-800">${date.getMonth()+1}월 ${date.getDate()}일 (${['일','월','화','수','목','금','토'][date.getDay()]}) 급식</h2>
+                <div class="mt-4 text-gray-500">급식 정보가 없습니다.</div>`;
+            } else {
+                const menu = meal.DDISH_NM.replace(/<br\/?>/g, '<br>· ');
+                html = `
+                    <h2 class="text-2xl font-semibold text-gray-800">${meal.MLSV_YMD.slice(4,6)}월 ${meal.MLSV_YMD.slice(6,8)}일 (${meal.MLSV_YMD ? ['일','월','화','수','목','금','토'][date.getDay()] : ''}) 급식</h2>
+                    <div class="border rounded-lg p-4 mt-4 bg-green-50 border-green-200">
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-sun text-orange-500 mr-2"></i>
+                            <h3 class="font-semibold text-lg text-gray-800">중식</h3>
+                        </div>
+                        <div class="pl-5 text-gray-700 space-y-1" style="line-height:1.8">
+                            · ${menu}
+                        </div>
+                        <div class="mt-3 text-sm text-gray-500">
+                            <p>칼로리: ${meal.CAL_INFO || '-'} </p>
+                            <p>알레르기: ${meal.ALLERGY_INFO || '-'} </p>
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('today-meal').innerHTML = html;
+        }
+
+        function renderWeekMeal(meals, weekDates) {
+            let html = `
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">이번 주 급식표</h2>
+                <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">요일</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">중식</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+            `;
+            for(let i=0; i<weekDates.length; i++) {
+                const date = weekDates[i];
+                const meal = meals[i];
+                const yoil = ['월','화','수','목','금'][i];
+                html += `<tr${(new Date().toDateString() === date.toDateString()) ? ' class="bg-blue-50"' : ''}>
+                    <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">${yoil} (${date.getDate()}일)</td>
+                    <td class="px-6 py-4 whitespace-normal">${meal ? meal.DDISH_NM.replace(/<br\/?>/g, ', ') : '<span class="text-gray-400">정보 없음</span>'}</td>
+                </tr>`;
+            }
+            html += '</tbody></table></div>';
+            document.getElementById('week-meal').innerHTML = html;
+        }
+
+        function getKSTDate() {
+            // UTC +9로 보정
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            return new Date(utc + (9 * 60 * 60 * 1000));
+        }
+
+        async function loadMeals() {
+            // 오늘 급식
+            const today = getKSTDate();
+            const todayMeal = await fetchMeal(today);
+            renderTodayMeal(todayMeal, today);
+
+            // 이번 주 급식
+            const weekDates = getWeekDates();
+            const weekMeals = await Promise.all(weekDates.map(fetchMeal));
+            renderWeekMeal(weekMeals, weekDates);
+        }
+
+        window.addEventListener('DOMContentLoaded', loadMeals);
+
+        // 드롭다운 메뉴 토글
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            const button = dropdown.querySelector('button');
+            const menu = dropdown.querySelector('.dropdown-menu');
+            
+            button.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+            
+            // 메뉴 외부 클릭 시 닫기
+            document.addEventListener('click', (e) => {
+                if (!dropdown.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+        
+        // 모바일 메뉴 토글
+        const mobileMenuButton = document.querySelector('.mobile-menu-button');
+        const mobileMenu = document.querySelector('.mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 탭 전환 기능
+        function switchTab(tabName) {
+            // 모든 컨텐츠 숨기기
+            document.querySelectorAll('[id$="-content"]').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // 선택한 컨텐츠 표시
+            document.querySelector(`#${tabName}-content`).classList.remove('hidden');
+            
+            // 모든 링크에서 active 클래스 제거
+            document.querySelectorAll('a[id$="-link"]').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // 선택한 링크에 active 클래스 추가
+            document.querySelector(`#${tabName}-link`).classList.add('active');
+            
+            // 모바일 메뉴에서도 동일하게 처리
+            document.querySelectorAll('a[id^="mobile-"]').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.querySelector(`#mobile-${tabName}-link`).classList.add('active');
+            
+            // 모바일 메뉴 닫기
+            mobileMenu.classList.add('hidden');
+        }
+        
+        // 모든 탭 링크에 이벤트 리스너 추가
+        document.querySelectorAll('a[id$="-link"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const tabName = link.id.replace('-link', '');
+                switchTab(tabName);
+            });
+        });
+        
+        // 모바일 탭 링크에도 동일하게 적용
+        document.querySelectorAll('a[id^="mobile-"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const tabName = link.id.replace('mobile-', '').replace('-link', '');
+                switchTab(tabName);
+            });
+        });
+        
+        // 빠른 링크 버튼에도 적용
+        document.querySelectorAll('.quick-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                let tabName = '';
+                
+                if (link.querySelector('.fa-utensils')) tabName = 'meal';
+                if (link.querySelector('.fa-table')) tabName = 'schedule';
+                if (link.querySelector('.fa-images')) tabName = 'gallery';
+                if (link.querySelector('.fa-book')) tabName = 'class-material';
+                
+                if (tabName) switchTab(tabName);
+            });
+        });
+    </script>
+</body>
+</html>

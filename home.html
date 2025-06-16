@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 반 웹페이지</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- <style>
+        .active {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+    </style> -->
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 네비게이션 바 -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7">
+                    <div class="flex items-center py-4 px-2">
+                        <span class="font-semibold text-gray-900 text-xl">우리반 웹사이트</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="home.html" class="active py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300">홈</a>
+                    <div class="dropdown relative">
+                        <button class="py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300 flex items-center">
+                            정보 <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white shadow-lg rounded-md mt-1 w-48 z-50">
+                            <a href="meal.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">급식표</a>
+                            <a href="time.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">시간표</a>
+                        </div>
+                    </div>
+                    <div class="dropdown relative">
+                        <button class="py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300 flex items-center">
+                            자료 <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white shadow-lg rounded-md mt-1 w-48 z-50">
+                            <a href="picture.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">반 갤러리</a>
+                            <a href="test.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">수행자료</a>
+                            <a href="suup.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">수업자료</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="mobile-menu-button p-2 focus:outline-none">
+                        <i class="fas fa-bars text-gray-700"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 모바일 메뉴 -->
+        <div class="mobile-menu hidden md:hidden bg-white">
+            <a href="#" id="mobile-home-link" class="active block py-2 px-4 text-gray-700 hover:bg-blue-50">홈</a>
+            <a href="#" id="mobile-meal-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">급식표</a>
+            <a href="#" id="mobile-schedule-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">시간표</a>
+            <a href="#" id="mobile-gallery-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">반 갤러리</a>
+            <a href="#" id="mobile-assignment-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">수행자료</a>
+            <a href="#" id="mobile-class-material-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">수업자료</a>
+        </div>
+    </nav>
+
+    <!-- 홈 컨텐츠 -->
+    <div id="home-content" class="max-w-6xl mx-auto px-4 py-8">
+        <div class="flex flex-col md:flex-row gap-8">
+            <!-- 주요 소식 -->
+            <div class="flex-1">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">주요 학교 소식</h2>
+                
+                <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6 border border-gray-100">
+                    <div class="p-4 bg-blue-600">
+                        <h3 class="text-lg font-semibold text-white">2027수능 안내</h3>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-gray-700 mb-2">일시: 2026년 11월 19일 (목) 09:00 ~ 16:00</p>
+                        <p class="text-gray-700 mb-2">장소: 배정받은 수험장</p>
+                        <p class="text-gray-700">준비물: 정신머리, 지능</p> <br>
+                        <p class="text-gray-700" id="dday">D-900</p>
+                        <div class="mt-4">
+                            <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">중요</span>
+                            <span class="inline-block bg-gray-100 text-gray-800 text-xs px-2 py-1 rounded ml-2">행사</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오늘의 일정 -->
+            <div class="md:w-1/3">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">오늘의 일정</h2>
+                <div class="bg-white rounded-lg shadow-md p-4 border border-gray-100">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                            <i class="fas fa-calendar-day text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg text-gray-800" id="today-date">2023년 10월 25일 (수)</h3>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-start">
+                            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mr-3">항상</span>
+                            <div>
+                                <p class="font-medium text-gray-800">수능 공부</p>
+                                <p class="text-gray-600 text-sm">어디서나</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 빠른 링크 -->
+                <h2 class="text-2xl font-bold mt-8 mb-4 text-gray-800 border-b pb-2">빠른 링크</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <a href="meal.html" class="quick-link p-4 bg-white rounded-lg shadow-md text-center border border-gray-100 hover:bg-blue-50 transition">
+                        <i class="fas fa-utensils text-2xl text-blue-600 mb-2"></i>
+                        <p class="font-medium text-gray-800">급식표</p>
+                    </a>
+                    <a href="time.html" class="quick-link p-4 bg-white rounded-lg shadow-md text-center border border-gray-100 hover:bg-green-50 transition">
+                        <i class="fas fa-table text-2xl text-green-600 mb-2"></i>
+                        <p class="font-medium text-gray-800">시간표</p>
+                    </a>
+                    <a href="picture.html" class="quick-link p-4 bg-white rounded-lg shadow-md text-center border border-gray-100 hover:bg-purple-50 transition">
+                        <i class="fas fa-images text-2xl text-purple-600 mb-2"></i>
+                        <p class="font-medium text-gray-800">반 갤러리</p>
+                    </a>
+                    <a href="suup.html" class="quick-link p-4 bg-white rounded-lg shadow-md text-center border border-gray-100 hover:bg-yellow-50 transition">
+                        <i class="fas fa-book text-2xl text-yellow-600 mb-2"></i>
+                        <p class="font-medium text-gray-800">수업자료</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 드롭다운 메뉴 토글
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            const button = dropdown.querySelector('button');
+            const menu = dropdown.querySelector('.dropdown-menu');
+            
+            button.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+            
+            // 메뉴 외부 클릭 시 닫기
+            document.addEventListener('click', (e) => {
+                if (!dropdown.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+        
+        // 모바일 메뉴 토글
+        const mobileMenuButton = document.querySelector('.mobile-menu-button');
+        const mobileMenu = document.querySelector('.mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 한국 시간 기준으로 오늘 날짜 반환
+        function getKSTDate() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            return new Date(utc + (9 * 60 * 60 * 1000));
+        }
+
+        // 날짜를 "YYYY년 MM월 DD일 (요일)" 포맷으로 변환
+        function getFormattedKSTDate() {
+            const date = getKSTDate();
+            const week = ['일', '월', '화', '수', '목', '금', '토'];
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1);
+            const day = date.getDate();
+            const dayOfWeek = week[date.getDay()];
+            return `${year}년 ${month}월 ${day}일 (${dayOfWeek})`;
+        }
+
+        // 오늘 날짜 넣기
+        document.addEventListener("DOMContentLoaded", function() {
+            const el = document.getElementById('today-date');
+            if (el) el.textContent = getFormattedKSTDate();
+        });
+
+        // D-Day 표시
+        function setDday() {
+            const today = getKSTDate();
+            // 수능일: 2026년 11월 16일
+            const exam = new Date(Date.UTC(2026, 10, 19, 0, 0, 0)); // 10=11월 (월 0부터 시작)
+            // exam도 한국시간 0시로 맞춤
+            exam.setHours(exam.getHours() + 9);
+
+            // 오늘~수능일 차이(밀리초)
+            const diff = Math.floor((exam - today) / (1000 * 60 * 60 * 24));
+            let msg = '';
+            if (diff > 0) msg = `2026학년도 수능 D-${diff}`;
+            else if (diff === 0) msg = '2026학년도 수능 D-Day!';
+            else msg = `2026학년도 수능이 ${-diff}일 지났습니다`;
+            const el = document.getElementById('dday');
+            if (el) el.textContent = msg;
+        }
+
+        // 페이지 로드 시 적용
+        document.addEventListener('DOMContentLoaded', setDday);
+
+    </script>
+</body>
+</html>

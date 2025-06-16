@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우리 반 웹페이지</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .active {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 네비게이션 바 -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7">
+                    <div class="flex items-center py-4 px-2">
+                        <span class="font-semibold text-gray-900 text-xl">우리반 웹사이트</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="home.html" class="active py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300">홈</a>
+                    <div class="dropdown relative">
+                        <button class="py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300 flex items-center">
+                            정보 <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white shadow-lg rounded-md mt-1 w-48 z-50">
+                            <a href="meal.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">급식표</a>
+                            <a href="time.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">시간표</a>
+                        </div>
+                    </div>
+                    <div class="dropdown relative">
+                        <button class="py-4 px-2 text-gray-700 font-medium hover:text-blue-500 transition duration-300 flex items-center">
+                            자료 <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white shadow-lg rounded-md mt-1 w-48 z-50">
+                            <a href="picture.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">반 갤러리</a>
+                            <a href="test.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">수행자료</a>
+                            <a href="suup.html" class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-500">수업자료</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="mobile-menu-button p-2 focus:outline-none">
+                        <i class="fas fa-bars text-gray-700"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 모바일 메뉴 -->
+        <div class="mobile-menu hidden md:hidden bg-white">
+            <a href="#" id="mobile-home-link" class="active block py-2 px-4 text-gray-700 hover:bg-blue-50">홈</a>
+            <a href="#" id="mobile-meal-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">급식표</a>
+            <a href="#" id="mobile-schedule-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">시간표</a>
+            <a href="#" id="mobile-gallery-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">반 갤러리</a>
+            <a href="#" id="mobile-assignment-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">수행자료</a>
+            <a href="#" id="mobile-class-material-link" class="block py-2 px-4 text-gray-700 hover:bg-blue-50">수업자료</a>
+        </div>
+    </nav>
+
+    <div id="time-content" class="max-w-6xl mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-8 text-gray-800 border-b pb-2">시간표</h1>
+        
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8 border border-gray-100">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-800">오늘의 시간표</h2>
+            <div id="today-timetable">
+                <!-- JS로 오늘 시간표 표시 -->
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6 border border-gray-100">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">이번 주 시간표</h2>
+            <div id="week-timetable">
+                <!-- JS로 주간 시간표 표시 -->
+            </div>
+        </div>
+    </div>
+    <script>
+        const ATPT_OFCDC_SC_CODE = 'B10'; // 서울특별시교육청
+    const SD_SCHUL_CODE = '7010536';  // 선린인터넷고
+    const GRADE = 2;   // 2학년
+    const CLASS_NM = 2; // 2반
+    const API_KEY = '6f2132b37bda446cb350d15380d6e8bc'; // <-- 여기에 본인 키 입력
+    // CORS 우회용 프록시(로컬 테스트용, 정식 배포 땐 서버 중계 권장)
+    const PROXY = 'https://corsproxy.io/?';
+
+    const PERIOD_TIME = {
+        1: "08:40",
+        2: "09:40",
+        3: "10:40",
+        4: "11:40",
+        5: "13:30",
+        6: "14:30",
+        7: "15:30",
+    };
+
+
+    function pad2(num) {
+        return num.toString().padStart(2, '0');
+    }
+    function getWeekDates() {
+        const curr = new Date();
+        const week = [];
+        const firstDay = curr.getDate() - curr.getDay() + 1; // 월요일
+        for (let i = 0; i < 5; i++) {
+            const d = new Date(curr);
+            d.setDate(firstDay + i);
+            week.push(d);
+        }
+        return week;
+    }
+    function yoilKor(day) {
+        return ['월', '화', '수', '목', '금', '토', '일'][day - 1];
+    }
+    // 시간표 API 불러오기 (1일 단위)
+    async function fetchTimetable(date) {
+        const ymd = date.getFullYear() + pad2(date.getMonth() + 1) + pad2(date.getDate());
+        const url = `${PROXY}https://open.neis.go.kr/hub/hisTimetable?KEY=${API_KEY}&Type=json&ATPT_OFCDC_SC_CODE=${ATPT_OFCDC_SC_CODE}&SD_SCHUL_CODE=${SD_SCHUL_CODE}&ALL_TI_YMD=${ymd}&GRADE=${GRADE}&CLASS_NM=${CLASS_NM}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        try {
+            if (!data.hisTimetable[1].row.length) return [];
+            return data.hisTimetable[1].row;
+        } catch {
+            return [];
+        }
+    }
+    // 오늘의 시간표 렌더링
+    function renderTodayTimetable(rows, date) {
+        if (!rows.length) {
+            document.getElementById('today-timetable').innerHTML = `<div class="text-gray-500">오늘 시간표가 없습니다.</div>`;
+            return;
+        }
+        let html = `<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">교시</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">과목</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">시간</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">`;
+        rows.sort((a, b) => a.PERIO - b.PERIO).forEach(r => {
+            html += `<tr>
+                <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">${r.PERIO}교시</td>
+                <td class="px-6 py-4 whitespace-nowrap">${r.ITRT_CNTNT || '-'}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${PERIOD_TIME[r.PERIO] || '-'}</td>
+            </tr>`;
+        });
+        html += `</tbody></table></div>`;
+        document.getElementById('today-timetable').innerHTML = html;
+    }
+    // 주간 시간표 렌더링
+    function renderWeekTimetable(allRows, weekDates) {
+        let html = `<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">요일</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">과목</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">`;
+        for (let i = 0; i < weekDates.length; i++) {
+            const rows = allRows[i];
+            const d = weekDates[i];
+            const yoil = yoilKor(i + 1);
+            let subjects = rows.length
+                ? rows.sort((a, b) => a.PERIO - b.PERIO).map(r => r.ITRT_CNTNT).join(', ')
+                : '<span class="text-gray-400">정보 없음</span>';
+            html += `<tr${(new Date().toDateString() === d.toDateString()) ? ' class="bg-blue-50"' : ''}>
+                <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">${yoil}요일</td>
+                <td class="px-6 py-4 whitespace-normal">${subjects}</td>
+            </tr>`;
+        }
+        html += `</tbody></table></div>`;
+        document.getElementById('week-timetable').innerHTML = html;
+    }
+    // 전체 불러오기
+    async function loadTimetable() {
+        // 오늘 시간표
+        const today = new Date();
+        const todayRows = await fetchTimetable(today);
+        renderTodayTimetable(todayRows, today);
+        // 이번주 시간표
+        const weekDates = getWeekDates();
+        const allRows = await Promise.all(weekDates.map(fetchTimetable));
+        renderWeekTimetable(allRows, weekDates);
+    }
+    window.addEventListener('DOMContentLoaded', loadTimetable);
+
+        // 드롭다운 메뉴 토글
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+            const button = dropdown.querySelector('button');
+            const menu = dropdown.querySelector('.dropdown-menu');
+            
+            button.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+            });
+            
+            // 메뉴 외부 클릭 시 닫기
+            document.addEventListener('click', (e) => {
+                if (!dropdown.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
