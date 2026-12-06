@@ -76,6 +76,13 @@
     <div id="gallery-content" class="max-w-6xl mx-auto px-4 py-8">
     <h1 class="text-3xl font-bold mb-8 text-gray-800 border-b pb-2">반 갤러리</h1>
 
+    <!-- 갤러리 종료 안내 (등록된 사진이 없을 때 표시) -->
+    <div id="gallery-closed" class="hidden bg-white rounded-lg shadow-md p-8 text-center">
+        <i class="fas fa-images text-gray-300 text-4xl mb-3"></i>
+        <p class="text-gray-700 font-medium">반 갤러리 운영이 종료되었습니다.</p>
+        <p class="text-gray-500 text-sm mt-1">등록된 사진이 없습니다.</p>
+    </div>
+
     <!-- 카테고리(태그) 버튼 자동생성 -->
     <div class="mb-8 flex flex-wrap gap-2" id="tag-buttons"></div>
 
@@ -207,17 +214,29 @@
             });
         }
 
+        // 갤러리 종료 안내 표시
+        function showGalleryClosed() {
+            document.getElementById('gallery-closed').classList.remove('hidden');
+            document.getElementById('gallery-grid').classList.add('hidden');
+            document.getElementById('tag-buttons').classList.add('hidden');
+        }
+
         // 갤러리 전체 로딩
         fetch('list.json')
         .then(res => res.json())
         .then(data => {
-            images = data;
+            images = Array.isArray(data) ? data : [];
+            if (images.length === 0) {
+                showGalleryClosed();
+                return;
+            }
             const tagSet = new Set(images.map(img => img.tag));
             const tagList = ["전체", ...Array.from(tagSet)];
             renderTagButtons(tagList);
             addTagButtonEvents(tagList);
             renderGallery("전체", 1);
-        });
+        })
+        .catch(showGalleryClosed);
 
         // --- 모달 닫기 ---
         document.getElementById('close-modal').addEventListener('click', () => {
